@@ -302,4 +302,32 @@ Free to reuse
 
 ## Contributing
 
+## zoom-logs viewer (ui/)
+
+A local, read-only web viewer for the Postgres table `zoom_api_log` written by the ASST Portail back end. It runs on your Windows PC only: the server binds to `127.0.0.1` (port 5178, override with `PORT`) and rejects any other `Host` header.
+
+```bash
+cd ui
+npm install
+npm run dev        # server + Vite dev (front on http://127.0.0.1:5173)
+# or
+npm run build && npm start   # http://127.0.0.1:5178
+```
+
+### Add a profile
+
+Click **Add profile** in the header and fill in a name, a label, the schema (e.g. `portail`, `portail_dev`) and the Postgres connection URL of a read-only account. The non-secret part goes to `ui/profiles.json` (gitignored). The connection URL is stored only in Windows Credential Manager (service `zoom-api-toolbox`, account = profile name); it is never written to disk, returned by the API or logged.
+
+### Read-only account
+
+Run this by hand once per environment, in the Supabase SQL editor, to create the read-only account:
+
+```sql
+CREATE ROLE zoom_logs_ro LOGIN PASSWORD '<choose one>';
+GRANT USAGE ON SCHEMA <schema> TO zoom_logs_ro;
+GRANT SELECT ON <schema>.zoom_api_log TO zoom_logs_ro;
+```
+
+The account must not get any other grant. The connection URL goes only into the profile dialog (Windows Credential Manager).
+
 
